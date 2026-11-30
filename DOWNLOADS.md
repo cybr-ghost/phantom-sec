@@ -14,6 +14,7 @@ The Releases page is the only official place to get published installers. Choose
 | Windows ARM64 | [Phantom-Sec-Windows-arm64.zip](https://github.com/cybr-ghost/phantom-sec/releases) | Extract the folder and open Phantom-Sec.exe |
 | Linux, Intel or AMD 64-bit | [Phantom-Sec-linux-x86_64.AppImage](https://github.com/cybr-ghost/phantom-sec/releases) | Allow the file to run in its Properties, then double-click it |
 | Linux ARM64 | [Phantom-Sec-linux-arm64.tar.gz](https://github.com/cybr-ghost/phantom-sec/releases) | Extract it, allow the app file to run in Properties, then double-click it |
+| Flipper One / Flipper OS (experimental) | [Phantom-Sec-Flipper-One-arm64.tar.gz](https://github.com/cybr-ghost/phantom-sec/releases) | Extract it, open a terminal in the folder, and run `sh install.sh` |
 | Mac with Intel processor | [Phantom-Sec-macos-x64.zip](https://github.com/cybr-ghost/phantom-sec/releases) | Open the ZIP, then move Phantom Sec to Applications |
 | Mac with Apple Silicon (M1, M2, M3, M4) | [Phantom-Sec-macos-arm64.zip](https://github.com/cybr-ghost/phantom-sec/releases) | Open the ZIP, then move Phantom Sec to Applications |
 
@@ -55,6 +56,18 @@ If your desktop offers an **Execute** option when opening the file, choose that.
 
 This is a portable application archive, not a traditional graphical installer.
 
+### Flipper One / Flipper OS (experimental)
+
+This is a separate ARM64 terminal build. It does not open a desktop window and does not appear in FlipCTL's App Manager.
+
+1. Download `Phantom-Sec-Flipper-One-arm64.tar.gz` from the official release.
+2. Extract the archive.
+3. Open a terminal in the extracted folder.
+4. Run `sh install.sh`. This installs the app to your user account's `~/.local/bin` folder and does not require root access.
+5. Start it with `phantom-sec`. If that command is not found, run `~/.local/bin/phantom-sec`.
+
+The package targets 64-bit ARM Linux. Flipper One and Flipper OS are under active development, and this build is not yet physically validated on retail Flipper One hardware. Read the [Flipper One support notes](docs/flipper-one.md) before installing.
+
 ### macOS
 
 1. Download the ZIP that matches your Mac's processor.
@@ -68,7 +81,7 @@ Preview builds are not signed or notarized yet, so macOS may show a security war
 
 **[🔵 VIEW ALL OFFICIAL RELEASES](https://github.com/cybr-ghost/phantom-sec/releases)**
 
-Automated packaging is configured for all six 64-bit desktop targets above. A package is available only after its build succeeds and the file appears in a published release. Until the first release is published, workflow test artifacts are temporary and may expire.
+Automated packaging is configured for all six 64-bit desktop targets plus an experimental Flipper One ARM64 terminal package. A package is available only after its build succeeds and the file appears in a published release. Until the first release is published, workflow test artifacts are temporary and may expire.
 
 Every published release is intended to include `SHA256SUMS.txt`. This can help check that a download was not accidentally corrupted. It does not prove the identity of the publisher.
 
