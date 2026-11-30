@@ -26,6 +26,8 @@ from phantom_sec.domain_checks import (
     domain_registration,
     email_domain_posture,
     inspect_dns_records,
+    ip_registration_lookup,
+    discover_subdomains,
 )
 from phantom_sec.file_checks import (
     check_file_extension,
@@ -405,6 +407,8 @@ _MODULES = (
     Module("domain.rdap", "Domain registration lookup", "Domain intelligence", "Retrieve public RDAP registration events, status and nameservers.", domain_registration),
     Module("domain.certificate-transparency", "Certificate transparency search", "Domain intelligence", "Find publicly logged TLS certificates for a domain and its subdomains.", certificate_transparency_search),
     Module("domain.email-posture", "Email domain posture", "Domain intelligence", "Review public MX, SPF, and DMARC DNS configuration for an email domain.", email_domain_posture),
+    Module("osint.ip-rdap", "Public IP registration lookup", "OSINT", "Review public RDAP network allocation metadata for a globally routable IP address.", ip_registration_lookup),
+    Module("osint.subdomain-discovery", "Passive subdomain discovery", "OSINT", "Collect hostnames listed in public Certificate Transparency logs without probing them.", discover_subdomains),
     Module("privacy.email-syntax", "Email address syntax check", "Privacy tools", "Check an email address format without verifying ownership.", check_email_address),
     Module("privacy.email-auth-headers", "Email authentication header audit", "Privacy tools", "Extract SPF, DKIM, and DMARC verdicts from pasted message headers.", audit_email_auth_headers),
     Module("privacy.email-tracking-pixels", "Email tracking pixel detector", "Privacy tools", "Find tiny or hidden images in a saved HTML email without contacting them.", inspect_email_tracking_pixels),
