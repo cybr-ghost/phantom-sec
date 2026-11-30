@@ -23,11 +23,11 @@ from phantom_sec.computer_checks import (
 )
 from phantom_sec.domain_checks import (
     certificate_transparency_search,
+    discover_subdomains,
     domain_registration,
     email_domain_posture,
     inspect_dns_records,
     ip_registration_lookup,
-    discover_subdomains,
 )
 from phantom_sec.file_checks import (
     check_file_extension,
