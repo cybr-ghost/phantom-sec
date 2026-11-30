@@ -63,6 +63,8 @@ This page lists the tools included in the current Phantom Sec preview. The catal
 |---|---|
 | `osint.ip-rdap` | Looks up public RDAP allocation metadata for a globally routable IPv4 or IPv6 address. Private, loopback, and other non-global addresses are rejected. |
 | `osint.subdomain-discovery` | Collects hostnames appearing in public Certificate Transparency logs for a domain. It does not probe discovered hosts or test whether they are online. |
+| `osint.dnssec-records` | Reports whether DNSKEY, DS, and RRSIG records are visible for a domain. This is not full DNSSEC chain validation. |
+| `osint.asn-lookup` | Looks up public ASN numbers and announced network prefixes for a globally routable IP address. |
 
 These OSINT tools use public registration and certificate-transparency data. Results can be incomplete, delayed, or stale. They do not identify private individuals, establish ownership, or verify that a discovered host is currently active.
 

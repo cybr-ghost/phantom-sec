@@ -10,6 +10,7 @@ from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 import dns.exception
+import dns.flags
 import dns.resolver
 
 _DOMAIN_LABEL = re.compile(r"^(?=.{1,63}$)[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?$")
@@ -332,4 +333,82 @@ def discover_subdomains(domain: str | None = None, **_: object) -> dict[str, obj
         "source": "crt.sh (public Certificate Transparency logs)",
         "method": "passive collection; no host probing or port scanning",
         "note": "A certificate entry does not prove a hostname is active, owned by the same party today, or safe to visit.",
+    }
+
+
+
+def inspect_dnssec_records(domain: str | None = None, **_: object) -> dict[str, object]:
+    """Report public DNSSEC record visibility without claiming cryptographic validation."""
+    name = _normalise_domain(domain)
+    resolver = dns.resolver.Resolver()
+    resolver.timeout = 3
+    resolver.lifetime = 5
+    try:
+        resolver.use_edns(edns=0, ednsflags=dns.flags.DO, payload=1232)
+    except (AttributeError, ValueError):
+        pass
+
+    counts: dict[str, int | None] = {}
+    errors: dict[str, str] = {}
+    for record_type in ("DNSKEY", "DS", "RRSIG"):
+        try:
+            answer = resolver.resolve(name, record_type, raise_on_no_answer=False)
+            counts[record_type] = len(answer) if answer.rrset else 0
+        except dns.resolver.NXDOMAIN:
+            raise ValueError(f"The domain {name} does not exist.") from None
+        except (dns.resolver.NoAnswer, dns.resolver.NoNameservers,
+                dns.exception.Timeout, OSError) as exc:
+            counts[record_type] = None
+            errors[record_type] = type(exc).__name__
+
+    visible = [record_type for record_type, count in counts.items() if count]
+    status = "incomplete" if errors else "records-visible" if visible else "no-records-visible"
+    return {
+        "domain": name,
+        "record_counts": counts,
+        "visible_record_types": visible,
+        "status": status,
+        "lookup_errors": errors,
+        "source": "public DNS via configured resolver",
+        "note": (
+            "This is a DNSSEC record-visibility check only. It does not perform "
+            "full cryptographic chain validation; visible records do not prove "
+            "that DNSSEC validation succeeds."
+        ),
+    }
+
+
+def lookup_asn(address: str | None = None, **_: object) -> dict[str, object]:
+    """Look up public ASN and announced prefix metadata for a global IP address."""
+    if not address:
+        raise ValueError("Provide --address with a public IP address.")
+    try:
+        ip = ipaddress.ip_address(address.strip())
+    except ValueError as exc:
+        raise ValueError("Enter a valid IPv4 or IPv6 address.") from exc
+    if not ip.is_global:
+        raise ValueError("Only globally routable public IP addresses can be queried.")
+
+    response = _get_json(
+        "https://stat.ripe.net/data/network-info/data.json?"
+        f"resource={quote(str(ip), safe=':')}",
+        user_agent="PhantomSec-ASNResearch/1.0",
+    )
+    if not isinstance(response, dict) or not isinstance(response.get("data"), dict):
+        raise ValueError("The public ASN service returned an unexpected response.")
+    data = response["data"]
+    raw_asns = data.get("asns", [])
+    asns = [str(value) for value in raw_asns if isinstance(value, (str, int))]
+    prefix = data.get("prefix")
+    if not asns and not prefix:
+        raise ValueError("No ASN or announced-prefix information was returned for this address.")
+    return {
+        "address": str(ip),
+        "asns": asns,
+        "announced_prefix": prefix,
+        "source": "RIPEstat network-info",
+        "note": (
+            "Public routing metadata only. ASN and prefix data describe network "
+            "announcements, not a person, device, or exact physical location."
+        ),
     }

@@ -58,9 +58,9 @@ def input_kind(module_id: str) -> str | None:
     """Return the single parameter required by a built-in tool, if any."""
     if module_id.startswith("file.") or module_id == "system.disk":
         return "path"
-    if module_id == "network.dns" or module_id.startswith(("domain.", "osint.subdomain")):
+    if module_id == "network.dns" or module_id.startswith(("domain.", "osint.subdomain")) or module_id == "osint.dnssec-records":
         return "domain"
-    if module_id in {"network.reverse-dns", "osint.ip-rdap"}:
+    if module_id in {"network.reverse-dns", "osint.ip-rdap", "osint.asn-lookup"}:
         return "address"
     if module_id == "network.subnet-calculator":
         return "network"

@@ -92,9 +92,9 @@ def interactive_menu() -> None:
             kwargs["path"] = Prompt.ask("Local file or folder path")
         elif module.module_id == "network.dns":
             kwargs["domain"] = Prompt.ask("Hostname (example: example.com)")
-        elif module.module_id in {"network.reverse-dns", "osint.ip-rdap"}:
+        elif module.module_id in {"network.reverse-dns", "osint.ip-rdap", "osint.asn-lookup"}:
             kwargs["address"] = Prompt.ask("IP address")
-        elif module.module_id.startswith(("domain.", "osint.subdomain")):
+        elif module.module_id.startswith(("domain.", "osint.subdomain")) or module.module_id == "osint.dnssec-records":
             kwargs["domain"] = Prompt.ask("Public domain name (example: example.com)")
         elif module.module_id == "network.subnet-calculator":
             kwargs["network"] = Prompt.ask("IP network in CIDR notation (example: 192.168.1.0/24)")

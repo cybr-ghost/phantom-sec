@@ -43,7 +43,7 @@ def audit_email_auth_headers(headers: str | None = None, **_: Any) -> dict[str, 
         raise ValueError("Provide --headers with the message headers.")
     if len(headers) > 50000:
         raise ValueError("Email headers exceed the 50 KB analysis limit.")
-    parsed = Parser(policy=policy.default, headersonly=True).parsestr(headers)
+    parsed = Parser(policy=policy.default).parsestr(headers, headersonly=True)
     results = []
     for value in parsed.get_all("Authentication-Results", []):
         for match in re.finditer(r"\b(spf|dkim|dmarc)\s*=\s*([A-Za-z]+)", str(value), re.I):
@@ -232,7 +232,7 @@ def audit_proxy_configuration(**_: Any) -> dict[str, Any]:
     configured = sorted(name for name in names if os.environ.get(name))
     return {"configured_variables": configured, "proxy_configured": bool(configured),
             "values_disclosed": False,
-            "note": "Proxy URLs, usernames, passwords, and bypass lists are not exposed."}
+            "note": "Proxy settings are summarized by variable name only; configuration values are never disclosed."}
 
 
 def inventory_local_listening_ports(**_: Any) -> dict[str, Any]:
