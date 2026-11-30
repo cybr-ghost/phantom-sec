@@ -74,6 +74,7 @@ Run `phantom-sec report` to create a timestamped JSON overview. Choose another l
 - [How the project works](docs/how-it-works.md)
 - [Module guide](docs/module-guide.md)
 - [Development roadmap](docs/roadmap.md)
+- [Flipper One ARM64 support (experimental)](docs/flipper-one.md)
 - [Beginner's glossary](docs/glossary.md)
 - [How to contribute](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)
@@ -88,12 +89,13 @@ Use Phantom Sec only on your own devices and networks, or where you have clear p
 |---|---|---|
 | Linux | x86_64 | AppImage |
 | Linux | ARM64 | Portable tar.gz |
+| Flipper One / Flipper OS | ARM64 | Experimental terminal tar.gz |
 | Windows | x64 | Installer and portable ZIP |
 | Windows | ARM64 | Portable ZIP |
 | macOS | Intel x86_64 | App bundle ZIP |
 | macOS | Apple Silicon ARM64 | App bundle ZIP |
 
-32-bit systems and mobile operating systems are not supported. These are automated release targets, not a claim that every build has already been tested on physical hardware. A platform should be considered available only when its package is attached to a successful release.
+The Flipper One package is a terminal-only ARM64 build. It is not integrated with FlipCTL's App Manager and has not been physically validated on retail Flipper One hardware. See [Flipper One support](docs/flipper-one.md) for details. 32-bit systems and mobile operating systems are not supported. These are automated release targets, not a claim that every build has already been tested on physical hardware. A platform should be considered available only when its package is attached to a successful release.
 
 ## Development checks
 
