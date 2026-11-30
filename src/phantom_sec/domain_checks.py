@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ipaddress
 import json
 import re
 from urllib.error import HTTPError, URLError
@@ -252,4 +253,83 @@ def email_domain_posture(domain: str | None = None, **_: object) -> dict[str, ob
         "recommendations": recommendations,
         "source": "Public DNS records",
         "note": "This is a DNS configuration snapshot, not a mail-delivery test or a guarantee against spoofing. DNS answers may be cached or delayed.",
+    }
+
+
+
+def ip_registration_lookup(address: str | None = None, **_: object) -> dict[str, object]:
+    """Retrieve public RDAP network metadata for a globally routable IP address."""
+    if not address:
+        raise ValueError("Provide --address with a public IP address.")
+    try:
+        ip = ipaddress.ip_address(address.strip())
+    except ValueError as exc:
+        raise ValueError("Enter a valid IPv4 or IPv6 address.") from exc
+    if not ip.is_global:
+        raise ValueError("Only globally routable public IP addresses can be queried.")
+    data = _get_json(
+        f"https://rdap.org/ip/{quote(str(ip), safe=':')}",
+        user_agent="PhantomSec-IPResearch/1.0",
+    )
+    if not isinstance(data, dict):
+        raise ValueError("The RDAP service returned an unexpected response.")
+    events = [
+        {"action": event.get("eventAction"), "date": event.get("eventDate")}
+        for event in data.get("events", [])
+        if isinstance(event, dict)
+    ]
+    entities = []
+    for entity in data.get("entities", []):
+        if isinstance(entity, dict):
+            roles = entity.get("roles", [])
+            entities.append({"roles": roles if isinstance(roles, list) else []})
+    return {
+        "address": str(ip),
+        "network_name": data.get("name"),
+        "handle": data.get("handle"),
+        "start_address": data.get("startAddress"),
+        "end_address": data.get("endAddress"),
+        "ip_version": data.get("ipVersion"),
+        "country": data.get("country"),
+        "network_type": data.get("type"),
+        "status": data.get("status", []),
+        "events": events,
+        "entity_roles": entities,
+        "source": "rdap.org",
+        "note": "Public IP allocation metadata only. This does not identify a person, device, or exact location.",
+    }
+
+
+def discover_subdomains(domain: str | None = None, **_: object) -> dict[str, object]:
+    """Collect hostnames visible in public Certificate Transparency logs."""
+    name = _normalise_domain(domain)
+    data = _get_json(
+        f"https://crt.sh/?q={quote('%.' + name, safe='.*-')}&output=json",
+        user_agent="PhantomSec-SubdomainResearch/1.0",
+    )
+    if not isinstance(data, list):
+        raise ValueError("The certificate transparency service returned an unexpected response.")
+    hosts: set[str] = set()
+    for item in data[:10000]:
+        if not isinstance(item, dict):
+            continue
+        for raw_name in str(item.get("name_value") or "").splitlines():
+            host = raw_name.strip().lower().rstrip(".")
+            if host.startswith("*."):
+                host = host[2:]
+            try:
+                host = host.encode("idna").decode("ascii")
+            except UnicodeError:
+                continue
+            if host == name or host.endswith("." + name):
+                hosts.add(host)
+    results = sorted(hosts)
+    return {
+        "domain": name,
+        "hostnames_found": len(results),
+        "hostnames": results[:500],
+        "truncated": len(results) > 500 or len(data) > 10000,
+        "source": "crt.sh (public Certificate Transparency logs)",
+        "method": "passive collection; no host probing or port scanning",
+        "note": "A certificate entry does not prove a hostname is active, owned by the same party today, or safe to visit.",
     }
