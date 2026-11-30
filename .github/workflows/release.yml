@@ -83,6 +83,7 @@ jobs:
         if: matrix.target == 'linux-arm64'
         shell: bash
         run: |
+          sh -n packaging/flipper-one/install.sh
           pyinstaller --noconfirm --clean --onefile --name phantom-sec-flipper-one --collect-all rich --collect-all dns packaging/flipper_one_entry.py
           mkdir -p flipper-one-package
           install -m 755 dist/phantom-sec-flipper-one flipper-one-package/phantom-sec
