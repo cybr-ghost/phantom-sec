@@ -59,3 +59,43 @@ def test_email_posture_tool_is_registered():
     from phantom_sec.modules import get_modules
 
     assert "domain.email-posture" in {item.module_id for item in get_modules()}
+
+
+def test_ip_rdap_rejects_private_addresses():
+    from phantom_sec.domain_checks import ip_registration_lookup
+
+    try:
+        ip_registration_lookup(address="192.168.1.1")
+    except ValueError as exc:
+        assert "globally routable" in str(exc)
+    else:
+        raise AssertionError("Expected private address to be rejected")
+
+
+def test_ip_rdap_returns_only_public_network_metadata(monkeypatch):
+    from phantom_sec import domain_checks
+
+    monkeypatch.setattr(domain_checks, "_get_json", lambda *args, **kwargs: {
+        "name": "Example Network",
+        "handle": "NET-EXAMPLE",
+        "startAddress": "8.8.8.0",
+        "endAddress": "8.8.8.255",
+        "ipVersion": "v4",
+        "country": "US",
+        "entities": [{"roles": ["registrant"], "vcardArray": ["private contact"]}],
+    })
+    result = domain_checks.ip_registration_lookup(address="8.8.8.8")
+    assert result["network_name"] == "Example Network"
+    assert result["country"] == "US"
+    assert "vcardArray" not in str(result)
+
+
+def test_subdomain_discovery_only_returns_in_scope_names(monkeypatch):
+    from phantom_sec import domain_checks
+
+    monkeypatch.setattr(domain_checks, "_get_json", lambda *args, **kwargs: [
+        {"name_value": "www.example.com\\n*.mail.example.com"},
+        {"name_value": "notexample.com\\nother.test"},
+    ])
+    result = domain_checks.discover_subdomains(domain="example.com")
+    assert result["hostnames"] == ["mail.example.com", "www.example.com"]
