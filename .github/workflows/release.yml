@@ -79,6 +79,16 @@ jobs:
           printf 'Phantom Sec for Linux ARM64\nExtract and run: ./phantom-sec\n' > package/README.txt
           chmod +x package/phantom-sec
           tar -czf Phantom-Sec-linux-arm64.tar.gz -C package .
+      - name: Build Flipper One ARM64 terminal package
+        if: matrix.target == 'linux-arm64'
+        shell: bash
+        run: |
+          pyinstaller --noconfirm --clean --onefile --name phantom-sec-flipper-one --collect-all rich --collect-all dns packaging/flipper_one_entry.py
+          mkdir -p flipper-one-package
+          install -m 755 dist/phantom-sec-flipper-one flipper-one-package/phantom-sec
+          install -m 755 packaging/flipper-one/install.sh flipper-one-package/install.sh
+          printf 'Phantom Sec for Flipper One (experimental ARM64 terminal build)\n\nExtract this archive, then run: sh install.sh\nThis package does not integrate with FlipCTL App Manager.\n' > flipper-one-package/README.txt
+          tar -czf Phantom-Sec-Flipper-One-arm64.tar.gz -C flipper-one-package .
       - name: Build Windows x64 packages
         if: matrix.target == 'windows-x64'
         shell: pwsh
